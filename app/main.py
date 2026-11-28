@@ -42,8 +42,9 @@ app = FastAPI(
 
 # Static files & templates
 BASE_DIR = Path(__file__).parent
-app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
-templates = Jinja2Templates(directory=BASE_DIR / "templates")
+FRONTEND_DIR = BASE_DIR.parent / "frontend"
+app.mount("/static", StaticFiles(directory=FRONTEND_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=FRONTEND_DIR / "templates")
 
 # API routers
 app.include_router(products.router)

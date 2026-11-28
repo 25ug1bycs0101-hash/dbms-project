@@ -2,7 +2,7 @@
 
 A warehouse/store system that watches stock levels and automatically raises purchase orders to the right supplier, in the right quantity, when an item runs low.
 
-**Stack:** Python 3.11 · FastAPI · SQLite · Jinja2
+**Stack:** Python 3.11 · FastAPI · MySQL · Jinja2
 
 ---
 
@@ -12,8 +12,9 @@ A warehouse/store system that watches stock levels and automatically raises purc
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Create database + load seed data
-python init_db.py --seed
+# 2. Configure MySQL connection settings in .env (DB_HOST, DB_PORT, DB_USER,
+#    DB_PASSWORD, DB_NAME), then create the database and load seed data
+python init_db_mysql.py --seed
 
 # 3. Run the app
 uvicorn app.main:app --reload
@@ -25,8 +26,10 @@ Open **http://localhost:8000/docs** → Auto-generated API docs
 ### Resetting the database
 
 ```bash
-python init_db.py --fresh --seed
+python init_db_mysql.py --fresh --seed
 ```
+
+`--fresh` drops the database named by `DB_NAME` before rebuilding it.
 
 ---
 
@@ -35,13 +38,13 @@ python init_db.py --fresh --seed
 ```
 .
 ├── sql/
-│   ├── schema.sql      ← 9 tables (3NF, FK ON, CHECK constraints, indexes)
-│   ├── triggers.sql    ← audit triggers + stock-negative guard
-│   ├── views.sql       ← 4 reporting views
-│   └── seed.sql        ← 5 cats, 15 products, 4 suppliers, 60d sales
+│   ├── schema_mysql.sql      ← MySQL tables, constraints, and indexes
+│   ├── triggers_mysql.sql    ← audit triggers + stock-negative guard
+│   ├── views_mysql.sql       ← reporting views
+│   └── seed_mysql.sql        ← sample categories, products, suppliers, and sales
 ├── app/
-│   ├── main.py         ← FastAPI app + Jinja2 UI pages
-│   ├── db.py           ← sqlite3 connection factory
+│   ├── main.py         ← FastAPI app, API routes, and frontend serving
+│   ├── db.py           ← PyMySQL connection factory
 │   ├── services/
 │   │   └── inventory.py ← all business logic (record_sale, check_and_reorder, …)
 │   ├── routes/
@@ -49,15 +52,19 @@ python init_db.py --fresh --seed
 │   │   ├── sales.py     ← POST /sales
 │   │   ├── orders.py    ← GET/PATCH /purchase-orders
 │   │   └── reports.py   ← GET /reports/*, /audit-log
-│   ├── templates/       ← Jinja2 HTML (base, dashboard, products, orders, reports)
+├── frontend/
+│   ├── templates/       ← Jinja2 UI pages served by FastAPI
 │   └── static/
-│       └── style.css    ← dark-mode CSS
+│       └── style.css    ← UI stylesheet served at /static/style.css
 ├── tests/
 │   └── test_reorder.py  ← 5 pytest test cases
-├── init_db.py
+├── init_db_mysql.py   ← create and initialise the configured MySQL database
 ├── requirements.txt
 └── README.md
 ```
+
+The UI and API run on the same FastAPI server: browser requests such as `/sales`,
+`/products`, and `/purchase-orders/{id}/status` are handled by the API routers.
 
 ---
 
@@ -75,7 +82,7 @@ python init_db.py --fresh --seed
 | `po_item` | PO line items: product, qty, unit cost |
 | `audit_log` | Trigger-driven change history for product, stock, purchase_order |
 
-All FK constraints are enforced (`PRAGMA foreign_keys = ON`). Schema is portable to PostgreSQL/MySQL with minor dialect changes.
+MySQL enforces the declared foreign-key constraints.
 
 ---
 
