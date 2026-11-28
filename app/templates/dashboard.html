@@ -145,7 +145,7 @@
           </td>
           <td>{{ po.supplier_name }}</td>
           <td><span class="badge badge-{{ po.status|lower }}">{{ po.status }}</span></td>
-          <td class="text-muted">{{ po.created_at[:10] }}</td>
+          <td class="text-muted">{{ (po.created_at|string)[:10] }}</td>
           <td class="text-muted">{{ po.expected_date or '—' }}</td>
           <td>{{ po.lines }}</td>
           <td class="text-right">${{ '%.2f'|format(po.total_cost or 0) }}</td>

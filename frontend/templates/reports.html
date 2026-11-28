@@ -39,7 +39,7 @@
             <td>{{ r.reorder_level }}</td>
             <td><span class="badge badge-low">-{{ r.deficit }}</span></td>
             <td>{{ r.reorder_quantity }}</td>
-            <td class="text-muted">{{ r.last_updated[:16] if r.last_updated else '—' }}</td>
+            <td class="text-muted">{{ (r.last_updated|string)[:16] if r.last_updated else '—' }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -178,7 +178,7 @@
                 class="text-muted" title="{{ r.old_value }}">{{ r.old_value or '—' }}</td>
             <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem"
                 title="{{ r.new_value }}">{{ r.new_value or '—' }}</td>
-            <td class="text-muted">{{ r.changed_at[:16] if r.changed_at else '—' }}</td>
+            <td class="text-muted">{{ (r.changed_at|string)[:16] if r.changed_at else '—' }}</td>
           </tr>
           {% endfor %}
         </tbody>

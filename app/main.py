@@ -70,7 +70,7 @@ def dashboard(request: Request):
             """
             SELECT po.po_id, po.status, po.created_at, po.expected_date,
                    su.name AS supplier_name,
-                   COUNT(pi.po_item_id) AS lines,
+                   COUNT(pi.po_item_id) AS `lines`,
                    SUM(pi.quantity * pi.unit_cost) AS total_cost
             FROM   purchase_order po
             JOIN   supplier su ON su.supplier_id = po.supplier_id
