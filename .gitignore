@@ -1,0 +1,24 @@
+# Environment / secrets
+.env
+
+# SQLite databases (kept for reference until migration confirmed)
+*.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# pytest
+.pytest_cache/
+.coverage
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
