@@ -32,5 +32,10 @@ def make_sale(body: SaleRequest):
         with get_db() as conn:
             result = record_sale(body.product_id, body.qty, conn, body.strategy)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        detail = (
+            "Insufficient stock: requested quantity exceeds available stock."
+            if str(exc) == "INSUFFICIENT_STOCK"
+            else str(exc)
+        )
+        raise HTTPException(status_code=400, detail=detail)
     return result

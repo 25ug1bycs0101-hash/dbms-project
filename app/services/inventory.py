@@ -64,7 +64,7 @@ _VALID_TRANSITIONS: dict[str, list[str]] = {
 
 def _get_stock(product_id: int, conn: Any) -> int:
     row = conn.execute(
-        "SELECT quantity_on_hand FROM stock WHERE product_id = %s",
+        "SELECT quantity_on_hand FROM stock WHERE product_id = %s FOR UPDATE",
         (product_id,)
     ).fetchone()
     if row is None:
@@ -198,16 +198,29 @@ def record_sale(
     if qty <= 0:
         raise ValueError("Sale quantity must be positive")
 
-    product     = _get_product(product_id, conn)
-    qty_on_hand = _get_stock(product_id, conn)
+    product = _get_product(product_id, conn)
 
-    if qty > qty_on_hand:
-        raise ValueError(
-            f"INSUFFICIENT_STOCK: only {qty_on_hand} units available "
-            f"for product_id={product_id}, requested {qty}"
-        )
+    # 1. Atomic conditional UPDATE (prevents race conditions / lost updates):
+    #    InnoDB takes an exclusive row lock (X-lock) on this stock row and evaluates
+    #    `quantity_on_hand >= qty` inside the same statement as the decrement.
+    #    Concurrent cashiers serialize on the row lock instead of reading stale stock.
+    #    Updating `stock` also fires the `trg_stock_no_negative` (BEFORE UPDATE) and
+    #    `trg_audit_stock_update` (AFTER UPDATE) database triggers automatically.
+    update = conn.execute(
+        """
+        UPDATE stock
+        SET    quantity_on_hand = quantity_on_hand - %s,
+               last_updated     = NOW()
+        WHERE  product_id = %s
+          AND  quantity_on_hand >= %s
+        """,
+        (qty, product_id, qty)
+    )
+    if update.rowcount == 0:
+        conn.rollback()
+        raise ValueError("INSUFFICIENT_STOCK")
 
-    # 1. Insert sale transaction (negative = outgoing)
+    # 2. Insert immutable sale ledger row inside the same transaction
     conn.execute(
         """
         INSERT INTO stock_transaction(product_id, txn_type, quantity)
@@ -216,19 +229,9 @@ def record_sale(
         (product_id, -qty)
     )
 
-    # 2. Decrement stock (the DB trigger will reject negative via SIGNAL)
-    new_qty = qty_on_hand - qty
-    conn.execute(
-        """
-        UPDATE stock
-        SET    quantity_on_hand = %s,
-               last_updated     = NOW()
-        WHERE  product_id = %s
-        """,
-        (new_qty, product_id)
-    )
+    new_qty = _get_stock(product_id, conn)
 
-    # 3. Check reorder
+    # 3. Check reorder inside the same transaction (all-or-nothing atomicity)
     po_id = None
     if new_qty <= product["reorder_level"]:
         po_id = check_and_reorder(product_id, conn, strategy)
