@@ -1,36 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<<<<<<< HEAD
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Automated Inventory Reorder System{% endblock %}</title>
-    <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-    <header class="navbar">
-        <a class="brand" href="/">Supermarket Inventory Reorder System</a>
-        <nav class="nav-links">
-            <a href="/" class="{% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
-            <a href="/products" class="{% if active_page == 'products' %}active{% endif %}">Products &amp; Stock</a>
-            <a href="/suppliers" class="{% if active_page == 'suppliers' %}active{% endif %}">Suppliers</a>
-            <a href="/purchase-orders" class="{% if active_page == 'purchase_orders' %}active{% endif %}">Purchase Orders</a>
-            <a href="/reports" class="{% if active_page == 'reports' %}active{% endif %}">Reports &amp; Audit</a>
-            <a href="/docs" target="_blank">API Docs</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        {% if msg %}
-        <div class="alert alert-success">{{ msg }}</div>
-        {% endif %}
-        {% if error %}
-        <div class="alert alert-error">{{ error }}</div>
-        {% endif %}
-
-        {% block content %}{% endblock %}
-    </main>
-=======
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{% block title %}Inventory System{% endblock %}</title>
@@ -39,40 +9,37 @@
 </head>
 <body>
 
-<!-- ── Sidebar ── -->
 <aside class="sidebar">
   <div class="sidebar-brand">
     <h1>📦 Inventory<br/>Reorder System</h1>
     <span>Automated Supply Chain</span>
   </div>
   <nav>
-    <a href="/dashboard"   class="nav-link {% if active=='dashboard' %}active{% endif %}">
+    <a href="/dashboard" class="nav-link {% if active=='dashboard' %}active{% endif %}">
       <span class="icon">🏠</span> Dashboard
     </a>
     <a href="/ui/products" class="nav-link {% if active=='products' %}active{% endif %}">
-      <span class="icon">📋</span> Products & Stock
+      <span class="icon">📋</span> Products &amp; Stock
     </a>
-    <a href="/ui/orders"   class="nav-link {% if active=='orders' %}active{% endif %}">
+    <a href="/ui/orders" class="nav-link {% if active=='orders' %}active{% endif %}">
       <span class="icon">🛒</span> Purchase Orders
     </a>
-    <a href="/ui/reports"  class="nav-link {% if active=='reports' %}active{% endif %}">
+    <a href="/ui/reports" class="nav-link {% if active=='reports' %}active{% endif %}">
       <span class="icon">📊</span> Reports
     </a>
-    <a href="/docs"        class="nav-link" target="_blank">
+    <a href="/docs" class="nav-link" target="_blank">
       <span class="icon">📄</span> API Docs
     </a>
   </nav>
-  <div class="sidebar-footer">v2.0.0 &nbsp;·&nbsp; MySQL</div>
+  <div class="sidebar-footer">v2.0.0 &nbsp;·&nbsp; SQLite</div>
 </aside>
 
-<!-- ── Main ── -->
 <div class="main">
   <div class="topbar">
     <h2>{% block page_title %}{% endblock %}</h2>
     <span class="badge">{% block page_badge %}{% endblock %}</span>
   </div>
 
-  <!-- Flash messages -->
   <div id="flash"></div>
 
   <div class="content">
@@ -89,7 +56,6 @@ function flash(msg, type='success') {
   setTimeout(() => el.remove(), 4000);
 }
 
-// Tab switching
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -106,6 +72,5 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 {% block scripts %}{% endblock %}
->>>>>>> 7286e07d5648b4b7394a94a167b91bfedd24de70
 </body>
 </html>

@@ -5,11 +5,12 @@ GET /reports/fast-slow
 GET /reports/supplier-performance
 GET /reports/monthly-summary
 GET /audit-log
-
-Migrated from SQLite → MySQL:  ? → %s placeholders
 """
 
+from typing import Optional
+
 from fastapi import APIRouter, Query
+
 from app.db import get_db
 
 router = APIRouter(tags=["Reports"])
@@ -19,58 +20,82 @@ router = APIRouter(tags=["Reports"])
 def report_low_stock():
     """Products at or below their reorder level."""
     with get_db() as conn:
-        rows = conn.execute("SELECT * FROM v_low_stock").fetchall()
-    return list(rows)
+        rows = conn.execute(
+            """
+            -- Read low-stock alerts from the v_low_stock view
+            SELECT * FROM v_low_stock;
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 @router.get("/reports/fast-slow")
 def report_fast_slow_movers():
-    """Units sold in last 30 days, ranked fastest → slowest."""
+    """Units sold in the last 30 days, ranked fastest to slowest."""
     with get_db() as conn:
-        rows = conn.execute("SELECT * FROM v_fast_slow_movers").fetchall()
-    return list(rows)
+        rows = conn.execute(
+            """
+            -- Read fast and slow moving products from the v_fast_slow_movers view
+            SELECT * FROM v_fast_slow_movers;
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 @router.get("/reports/supplier-performance")
 def report_supplier_performance():
-    """Per-supplier PO count, on-time %, avg lead time."""
+    """Per-supplier order counts, on-time %, and average actual lead time."""
     with get_db() as conn:
-        rows = conn.execute("SELECT * FROM v_supplier_performance").fetchall()
-    return list(rows)
+        rows = conn.execute(
+            """
+            -- Read supplier KPIs from the v_supplier_performance view
+            SELECT * FROM v_supplier_performance;
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 @router.get("/reports/monthly-summary")
 def report_monthly_summary():
-    """Total PO value and count per calendar month."""
+    """Total purchase order value and count per calendar month."""
     with get_db() as conn:
-        rows = conn.execute("SELECT * FROM v_monthly_purchase_summary").fetchall()
-    return list(rows)
+        rows = conn.execute(
+            """
+            -- Read monthly PO summary from the v_monthly_purchase_summary view
+            SELECT * FROM v_monthly_purchase_summary;
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 @router.get("/audit-log")
 def get_audit_log(
-    table_name: str = Query(None, description="Filter by table name"),
-    limit:      int = Query(100, ge=1, le=1000),
+    table_name: Optional[str] = Query(None, description="Filter by table name"),
+    limit: int = Query(100, ge=1, le=1000),
 ):
-    """Recent audit log entries, newest first."""
+    """Recent trigger-generated audit log entries, newest first."""
     with get_db() as conn:
         if table_name:
             rows = conn.execute(
                 """
-                SELECT * FROM audit_log
-                WHERE  table_name = %s
-                ORDER  BY changed_at DESC
-                LIMIT  %s
+                -- Fetch recent audit log entries for a specific table
+                SELECT log_id, table_name, record_id, action, old_value, new_value, changed_at
+                FROM audit_log
+                WHERE table_name = ?
+                ORDER BY changed_at DESC, log_id DESC
+                LIMIT ?;
                 """,
-                (table_name, limit)
+                (table_name, limit),
             ).fetchall()
         else:
             rows = conn.execute(
                 """
-                SELECT * FROM audit_log
-                ORDER  BY changed_at DESC
-                LIMIT  %s
+                -- Fetch the most recent audit log entries across all tables
+                SELECT log_id, table_name, record_id, action, old_value, new_value, changed_at
+                FROM audit_log
+                ORDER BY changed_at DESC, log_id DESC
+                LIMIT ?;
                 """,
-                (limit,)
+                (limit,),
             ).fetchall()
-    return list(rows)
+    return [dict(r) for r in rows]

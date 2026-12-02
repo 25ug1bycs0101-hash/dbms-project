@@ -1,4 +1,7 @@
-<<<<<<< HEAD
+# Environment / secrets
+.env
+.env.*
+
 # SQLite database files
 inventory.db
 inventory.db-journal
@@ -6,32 +9,11 @@ inventory.db-wal
 inventory.db-shm
 *.db
 
-# Python cache and virtual environments
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-.pytest_cache/
-
-# Environment files
-.env
-.env.*
-
-# IDE files
-.vscode/
-.idea/
-=======
-# Environment / secrets
-.env
-
-# SQLite databases (kept for reference until migration confirmed)
-*.db
-
 # Python cache
 __pycache__/
 *.py[cod]
 *.pyo
+*$py.class
 
 # pytest
 .pytest_cache/
@@ -46,4 +28,3 @@ env/
 .idea/
 .vscode/
 *.swp
->>>>>>> 7286e07d5648b4b7394a94a167b91bfedd24de70
