@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SQLite database files
 inventory.db
 inventory.db-journal
@@ -20,3 +21,29 @@ venv/
 # IDE files
 .vscode/
 .idea/
+=======
+# Environment / secrets
+.env
+
+# SQLite databases (kept for reference until migration confirmed)
+*.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# pytest
+.pytest_cache/
+.coverage
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+>>>>>>> 7286e07d5648b4b7394a94a167b91bfedd24de70
