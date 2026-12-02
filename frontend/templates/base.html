@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Automated Inventory Reorder System{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="/">Supermarket Inventory Reorder System</a>
+        <nav class="nav-links">
+            <a href="/" class="{% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="/products" class="{% if active_page == 'products' %}active{% endif %}">Products &amp; Stock</a>
+            <a href="/suppliers" class="{% if active_page == 'suppliers' %}active{% endif %}">Suppliers</a>
+            <a href="/purchase-orders" class="{% if active_page == 'purchase_orders' %}active{% endif %}">Purchase Orders</a>
+            <a href="/reports" class="{% if active_page == 'reports' %}active{% endif %}">Reports &amp; Audit</a>
+            <a href="/docs" target="_blank">API Docs</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if msg %}
+        <div class="alert alert-success">{{ msg }}</div>
+        {% endif %}
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

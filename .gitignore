@@ -1,0 +1,22 @@
+# SQLite database files
+inventory.db
+inventory.db-journal
+inventory.db-wal
+inventory.db-shm
+*.db
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Environment files
+.env
+.env.*
+
+# IDE files
+.vscode/
+.idea/
